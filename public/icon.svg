@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bulls and Cows logo">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="46%">
+      <stop offset="0%" stop-color="#FFF8EC" stop-opacity="0.92" />
+      <stop offset="55%" stop-color="#B9A2FF" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#7047EB" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed Royal Purple background -->
+  <rect width="512" height="512" fill="#7047EB" />
+  <circle cx="256" cy="256" r="215" fill="url(#glow)" />
+
+  <!-- Barnaby the Bull (Left) -->
+  <g transform="translate(15, 16)">
+    <!-- Sunny Yellow Horns -->
+    <path d="M 118 205 C 88 158 92 140 112 128 C 108 154 126 176 146 188 Z" fill="#FFD166" />
+    <path d="M 206 188 C 226 176 244 154 240 128 C 260 140 264 158 234 205 Z" fill="#FFD166" />
+    <!-- Ears -->
+    <ellipse cx="116" cy="230" rx="22" ry="11" transform="rotate(-18 116 230)" fill="#30264A" />
+    <ellipse cx="232" cy="230" rx="22" ry="11" transform="rotate(18 232 230)" fill="#30264A" />
+    <!-- Bull Head -->
+    <path d="M 122 232 C 122 184 226 184 226 232 C 232 272 208 312 174 316 C 140 312 116 272 122 232 Z" fill="#30264A" />
+    <!-- Eyes -->
+    <ellipse cx="154" cy="230" rx="7" ry="10" fill="#FFFFFF" />
+    <ellipse cx="196" cy="230" rx="7" ry="10" fill="#FFFFFF" />
+    <circle cx="155" cy="231" r="4" fill="#30264A" />
+    <circle cx="197" cy="231" r="4" fill="#30264A" />
+    <!-- Snout -->
+    <rect x="148" y="256" width="54" height="34" rx="16" fill="#4C3D6D" />
+    <circle cx="164" cy="273" r="4" fill="#30264A" />
+    <circle cx="186" cy="273" r="4" fill="#30264A" />
+    <!-- Coral Red Badge -->
+    <path d="M 159 312 L 189 312 L 189 334 L 174 346 L 159 334 Z" fill="#FF6B6B" />
+  </g>
+
+  <!-- Clara the Cow (Right) -->
+  <g transform="translate(26, 22)">
+    <!-- Little Coral Horns -->
+    <path d="M 278 188 C 272 164 278 154 288 154 C 292 168 292 180 292 188 Z" fill="#FF6B6B" />
+    <path d="M 332 188 C 332 180 332 168 336 154 C 346 154 352 164 346 188 Z" fill="#FF6B6B" />
+    <!-- Ears -->
+    <ellipse cx="262" cy="216" rx="24" ry="12" transform="rotate(-14 262 216)" fill="#FFFFFF" />
+    <ellipse cx="262" cy="217" rx="16" ry="7" transform="rotate(-14 262 217)" fill="#FF8C82" />
+    <ellipse cx="364" cy="216" rx="24" ry="12" transform="rotate(14 364 216)" fill="#FFFFFF" />
+    <ellipse cx="364" cy="217" rx="16" ry="7" transform="rotate(14 364 217)" fill="#FF8C82" />
+    <!-- Turquoise Collar & Bell -->
+    <path d="M 274 284 C 290 314 336 314 352 284 L 358 300 C 338 332 288 332 268 300 Z" fill="#28C7C0" />
+    <circle cx="313" cy="328" r="14" fill="#28C7C0" />
+    <!-- Cow Head -->
+    <path d="M 264 228 C 264 180 362 180 362 228 C 362 272 340 302 313 302 C 286 302 264 272 264 228 Z" fill="#FFFFFF" />
+    <!-- Turquoise Spot -->
+    <ellipse cx="332" cy="226" rx="17" ry="22" transform="rotate(-12 332 226)" fill="#28C7C0" />
+    <!-- Eyes -->
+    <ellipse cx="292" cy="226" rx="6.5" ry="9.5" fill="#30264A" />
+    <ellipse cx="332" cy="226" rx="6.5" ry="9.5" fill="#30264A" />
+    <!-- Snout -->
+    <rect x="278" y="252" width="60" height="36" rx="18" fill="#FFB8B2" />
+    <circle cx="296" cy="270" r="4" fill="#30264A" />
+    <circle cx="320" cy="270" r="4" fill="#30264A" />
+  </g>
+</svg>

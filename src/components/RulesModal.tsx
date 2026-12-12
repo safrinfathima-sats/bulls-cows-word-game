@@ -25,7 +25,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
           How to Play Bulls & Cows
         </h2>
         <p className="text-xs text-[#746B85] mb-4 font-medium">
-          A timeless code-breaking deductive word puzzle.
+          Guess the hidden 4-letter word in 8 tries.
         </p>
 
         {/* 4 Core Rules */}
@@ -35,7 +35,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
               1
             </span>
             <div className="text-xs sm:text-sm text-[#30264A]">
-              <strong className="text-[#7047EB]">Input a 4-letter word:</strong> Each guess must be a valid 4-letter English word.
+              <strong className="text-[#7047EB]">Type a 4-letter word:</strong> Use any real 4-letter English word.
             </div>
           </div>
 
@@ -44,7 +44,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
               2
             </span>
             <div className="text-xs sm:text-sm text-[#30264A]">
-              <strong className="text-[#FF6B6B]">No repeated letters:</strong> The secret word is an <em>isogram</em> (all 4 letters are distinct). Your guesses must also have 4 unique letters (e.g., <span className="font-mono font-bold text-[#7047EB]">COLD</span> is valid, but <span className="font-mono font-bold text-[#FF6B6B]">BOOK</span> is not).
+              <strong className="text-[#FF6B6B]">No repeated letters:</strong> Every letter must be different. <span className="font-mono font-bold text-[#7047EB]">COLD</span> is okay, but <span className="font-mono font-bold text-[#FF6B6B]">BOOK</span> is not because <span className="font-mono font-bold">O</span> repeats.
             </div>
           </div>
 
@@ -54,9 +54,9 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
             </span>
             <div className="text-xs sm:text-sm text-[#30264A]">
               <strong className="text-[#FF6B6B] flex items-center gap-1">
-                <span>🐂 BULL = Correct Letter, Exact Position:</span>
+                <span>🐂 BULL = Right letter, right place:</span>
               </strong>
-              The letter is in the secret word AND in the exact same spot.
+              The letter is in the secret word and in the same spot.
             </div>
           </div>
 
@@ -66,9 +66,9 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
             </span>
             <div className="text-xs sm:text-sm text-[#30264A]">
               <strong className="text-[#20ABA5] flex items-center gap-1">
-                <span>🐄 COW = Correct Letter, Wrong Position:</span>
+                <span>🐄 COW = Right letter, wrong place:</span>
               </strong>
-              The letter is in the secret word, but in a different position.
+              The letter is in the secret word, but in a different spot.
             </div>
           </div>
         </div>
@@ -76,10 +76,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
         {/* Concrete Example Box */}
         <div className="mb-4 rounded-2xl border-2 border-[#E7DFFF] bg-white p-3.5 shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#746B85] mb-1.5">
-            Concrete Example
+            Example
           </div>
           <p className="text-xs text-[#30264A] mb-2.5 font-medium">
-            Suppose the secret word is <strong className="text-[#7047EB] font-mono font-bold tracking-widest bg-[#F2EEFF] px-2 py-0.5 rounded-md">CART</strong>:
+            If the secret word is <strong className="text-[#7047EB] font-mono font-bold tracking-widest bg-[#F2EEFF] px-2 py-0.5 rounded-md">CART</strong> and you guess <strong className="text-[#30264A] font-mono font-bold tracking-widest bg-[#FFF8EC] px-2 py-0.5 rounded-md border border-[#E7DFFF]">CRAB</strong>:
           </p>
 
           <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFF8EC] border border-[#E7DFFF] mb-2">
@@ -95,9 +95,9 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
             </div>
           </div>
           <p className="text-[11px] text-[#746B85] leading-normal font-medium">
-            • 'C' is at slot 1 in both words → <strong className="text-[#FF6B6B]">1 Bull</strong><br />
-            • 'R' and 'A' are in the word at different slots → <strong className="text-[#20ABA5]">2 Cows</strong><br />
-            • 'B' is not in CART → Miss
+            • <strong>C</strong> is in the same spot → <strong className="text-[#FF6B6B]">1 Bull</strong><br />
+            • <strong>R</strong> and <strong>A</strong> are in the word, but in other spots → <strong className="text-[#20ABA5]">2 Cows</strong><br />
+            • <strong>B</strong> is not in the word → No match
           </p>
         </div>
 
@@ -105,19 +105,19 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
         <div className="mb-4 rounded-2xl border-2 border-[#FFD166] bg-[#FFF8EC] p-3.5">
           <div className="text-xs font-bold text-[#30264A] flex items-center gap-1.5 mb-1.5">
             <Lightbulb className="h-4 w-4 text-[#FFD166] fill-[#FFD166]" />
-            <span>Strategy Tips for Beginners</span>
+            <span>Helpful Tips</span>
           </div>
           <ul className="text-xs text-[#746B85] space-y-1 list-disc list-inside font-medium">
-            <li>Start with diverse words containing common vowels (e.g., <span className="font-mono font-bold text-[#7047EB]">TAPE</span>, <span className="font-mono font-bold text-[#7047EB]">LION</span>).</li>
-            <li>If you get <strong className="text-[#30264A]">0 Bulls & 0 Cows</strong>, celebrate! You just eliminated 4 entire letters from the alphabet.</li>
-            <li>Use the <strong>Detective Scratchpad</strong> to track suspects and tap <strong>Auto-Deduce</strong>.</li>
+            <li>Try words with common vowels first, like <span className="font-mono font-bold text-[#7047EB]">TAPE</span> or <span className="font-mono font-bold text-[#7047EB]">LION</span>.</li>
+            <li>Getting <strong className="text-[#30264A]">0 Bulls & 0 Cows</strong> helps! None of those 4 letters are in the word.</li>
+            <li>Use the <strong>Scratchpad</strong> to mark letters you know and cross out the rest.</li>
           </ul>
         </div>
 
         {/* 8 Guesses limit */}
         <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#F2EEFF] border border-[#7047EB]/30 text-xs text-[#7047EB] font-bold mb-5">
           <AlertTriangle className="h-4 w-4 shrink-0 text-[#7047EB]" />
-          <span>You have exactly 8 guesses to deduce the secret word!</span>
+          <span>You have 8 tries to find the secret word.</span>
         </div>
 
         {/* Close CTA in Royal Purple */}
