@@ -1,5 +1,9 @@
 export type LetterEvaluation = 'bull' | 'cow' | 'miss';
 
+export type LetterTrackerState = 'unknown' | 'eliminated' | 'cow' | 'bull';
+
+export type GameStatus = 'playing' | 'won' | 'lost';
+
 export interface GuessLetterDetail {
   letter: string;
   status: LetterEvaluation;
@@ -13,8 +17,6 @@ export interface GuessRecord {
   timestamp: number;
   details: GuessLetterDetail[];
 }
-
-export type GameStatus = 'playing' | 'won' | 'lost';
 
 export interface GameStats {
   gamesPlayed: number;
@@ -33,11 +35,8 @@ export interface GameStats {
   };
 }
 
-export type LetterTrackerState = 'unknown' | 'eliminated' | 'cow' | 'bull';
-
 export interface BackendConfig {
   enabled: boolean;
-  endpointUrl: string; // e.g. "http://localhost:5000/api/guess"
-  secretWordKey?: string;
+  endpointUrl: string;
   autoExtractBullsCows: boolean;
 }

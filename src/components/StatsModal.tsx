@@ -17,9 +17,8 @@ export const StatsModal: React.FC<StatsModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const winPercentage = stats.gamesPlayed > 0
-    ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100)
-    : 0;
+  const winPercentage =
+    stats.gamesPlayed > 0 ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100) : 0;
 
   const maxFreq = Math.max(1, ...Object.values(stats.guessDistribution));
 
@@ -69,31 +68,27 @@ export const StatsModal: React.FC<StatsModalProps> = ({
           </div>
         </div>
 
-        {/* Guess Distribution Histogram */}
+        {/* Guess Distribution */}
         <div className="mb-6">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#746B85] mb-3">
-            Guess Distribution (1 - 8 Guesses)
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#746B85] mb-3">
+            Guess Distribution
           </h3>
-          <div className="space-y-1.5 font-mono text-xs">
-            {([1, 2, 3, 4, 5, 6, 7, 8] as const).map((num) => {
-              const count = stats.guessDistribution[num] || 0;
-              const widthPct = Math.max(10, Math.round((count / maxFreq) * 100));
-
+          <div className="space-y-1.5">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
+              const count =
+                stats.guessDistribution[num as keyof typeof stats.guessDistribution] || 0;
+              const widthPercent = count > 0 ? Math.max(12, Math.round((count / maxFreq) * 100)) : 8;
               return (
-                <div key={num} className="flex items-center gap-2">
-                  <span className="w-3 text-[#746B85] font-bold text-right">{num}</span>
-                  <div className="flex-1 bg-[#FFF8EC] border border-[#E7DFFF] rounded-lg h-5 p-0.5 overflow-hidden flex items-center">
+                <div key={num} className="flex items-center gap-2 text-xs font-mono">
+                  <span className="w-4 text-right font-bold text-[#30264A]">{num}</span>
+                  <div className="flex-1 h-6 rounded-lg bg-[#FFF8EC] border border-[#E7DFFF] overflow-hidden">
                     <div
-                      style={{ width: `${count > 0 ? widthPct : 0}%` }}
-                      className={`h-full rounded-md transition-all duration-500 flex items-center justify-end px-2 ${
-                        count > 0
-                          ? 'bg-gradient-to-r from-[#7047EB] to-[#28C7C0] text-white font-extrabold'
-                          : 'bg-transparent text-[#746B85]'
+                      style={{ width: `${widthPercent}%` }}
+                      className={`h-full flex items-center justify-end pr-2 font-bold text-[11px] transition-all duration-300 ${
+                        count > 0 ? 'bg-[#7047EB] text-white' : 'bg-[#E7DFFF]/70 text-[#746B85]'
                       }`}
                     >
-                      <span className="text-[10px] tabular-nums font-extrabold">
-                        {count}
-                      </span>
+                      {count}
                     </div>
                   </div>
                 </div>
@@ -102,23 +97,20 @@ export const StatsModal: React.FC<StatsModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-[#E7DFFF]">
+        {/* Actions */}
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => {
-              if (window.confirm('Reset all game statistics?')) {
-                onResetStats();
-              }
-            }}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#746B85] hover:text-[#FF6B6B] transition-colors"
+            onClick={onResetStats}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold rounded-xl bg-[#FFF8EC] hover:bg-[#FFEBEB] text-[#746B85] hover:text-[#FF6B6B] border-2 border-[#E7DFFF] transition-all"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset Stats</span>
           </button>
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-extrabold rounded-xl bg-[#7047EB] text-white hover:bg-[#5D35D9] shadow-md shadow-[#7047EB]/20 transition-all active:scale-95"
+            className="flex-1 py-2.5 text-sm font-extrabold rounded-xl bg-[#7047EB] text-white hover:bg-[#5D35D9] shadow-md shadow-[#7047EB]/25 transition-all"
           >
-            Close
+            Done
           </button>
         </div>
       </div>

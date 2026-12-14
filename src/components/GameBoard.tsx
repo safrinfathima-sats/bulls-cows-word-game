@@ -115,7 +115,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               <div className="w-24 sm:w-28 flex items-center justify-end gap-1.5 sm:gap-2 font-mono text-xs shrink-0">
                 {isPastRow && guessData ? (
                   <div className="flex items-center gap-1 sm:gap-1.5">
-                    {/* Bulls badge in Coral Red */}
                     <div
                       className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold tabular-nums border ${
                         guessData.bulls > 0
@@ -129,7 +128,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       <span>{guessData.bulls}B</span>
                     </div>
 
-                    {/* Cows badge in Turquoise */}
                     <div
                       className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold tabular-nums border ${
                         guessData.cows > 0

@@ -79,11 +79,10 @@ const ADDITIONAL_VALID_ISOGRAMS: string[] = [
   'PADS', 'PAIL', 'PANS', 'PATS', 'PAWS', 'PEAS', 'PENS', 'PETS', 'PIGS', 'PINS',
   'PODS', 'POTS', 'QUIT', 'RAGS', 'RAPS', 'RATS', 'RAYS', 'REDS', 'RIBS', 'RIDS',
   'RIMS', 'RODS', 'ROWS', 'RUDE', 'RUGS', 'RUNS', 'SAID', 'SALE', 'SEAL', 'SEAM',
-  'SLED', 'SOAK', 'SORE', 'SUCH', 'TABS', 'TACO',
-  'TAGS', 'TAPS', 'TAXI', 'TEAS', 'TENS', 'THAN', 'THEM', 'THEN', 'THEY', 'TIES',
-  'TIPS', 'TIRE', 'TOES', 'TONS', 'TOPS', 'TORE', 'TOYS', 'TUBS', 'TUGS', 'TWOS',
-  'VETS', 'WARS', 'WAYS', 'WEBS', 'WENT', 'WHOM', 'WIGS', 'WINS', 'WITS',
-  'YELP', 'YOUR', 'ZIPS'
+  'SLED', 'SOAK', 'SORE', 'SUCH', 'TABS', 'TACO', 'TAGS', 'TAPS', 'TAXI', 'TEAS',
+  'TENS', 'THAN', 'THEM', 'THEN', 'THEY', 'TIES', 'TIPS', 'TIRE', 'TOES', 'TONS',
+  'TOPS', 'TORE', 'TOYS', 'TUBS', 'TUGS', 'TWOS', 'VETS', 'WARS', 'WAYS', 'WEBS',
+  'WENT', 'WHOM', 'WIGS', 'WINS', 'WITS', 'YELP', 'YOUR', 'ZIPS'
 ];
 
 // All valid unique 4-letter words

@@ -50,111 +50,107 @@ export const DeductionPad: React.FC<DeductionPadProps> = ({
             <Notebook className="h-4 w-4 text-[#7047EB]" />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-[#30264A] leading-tight flex items-center gap-1.5">
-              <span>Detective Scratchpad</span>
+            <h2 className="text-sm font-extrabold text-[#30264A] leading-tight">
+              Detective Scratchpad
             </h2>
-            <span className="text-[11px] text-[#746B85] font-mono font-medium">
-              {eliminatedCount} eliminated · {inWordCount} suspects
-            </span>
+            <p className="text-[11px] text-[#746B85] font-medium">
+              Tap letters: Normal → Cross Out → Cow → Bull
+            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={onAutoDeduce}
-            className="flex items-center gap-1.5 min-h-[34px] px-3 py-1 text-xs font-bold text-[#20ABA5] bg-[#E8F9F8] border-2 border-[#28C7C0]/40 hover:bg-[#D4F3F1] active:bg-[#BDEEEB] rounded-xl transition-all shadow-xs focus-visible:ring-2 focus-visible:ring-[#28C7C0] focus:outline-none"
-            title="Auto-eliminate letters from 0B 0C guesses"
-            aria-label="Auto deduce eliminated letters"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-xl bg-[#E8F9F8] hover:bg-[#D4F3F1] text-[#20ABA5] border border-[#28C7C0]/40 transition-all active:scale-95"
+            title="Cross out letters from 0 Bull & 0 Cow guesses"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#28C7C0] shrink-0" />
+            <Sparkles className="h-3.5 w-3.5" />
             <span>Auto-Deduce</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onResetPad}
+            className="inline-flex items-center gap-1 p-1.5 text-xs font-bold rounded-xl bg-[#FFF8EC] hover:bg-[#FFEBEB] text-[#746B85] hover:text-[#FF6B6B] border border-[#E7DFFF] transition-all active:scale-95"
+            title="Reset scratchpad"
+            aria-label="Reset scratchpad"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
           </button>
 
           {onToggleCollapse && (
             <button
+              type="button"
               onClick={onToggleCollapse}
-              className="flex items-center gap-1 min-h-[34px] px-2.5 py-1 text-xs font-bold text-[#7047EB] hover:text-[#5D35D9] bg-[#F2EEFF] hover:bg-[#E7DFFF] active:bg-[#D4C7FF] border border-[#7047EB]/30 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-[#7047EB] focus:outline-none"
-              aria-expanded={!isCollapsed}
+              className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold rounded-xl bg-[#F2EEFF] hover:bg-[#E7DFFF] text-[#7047EB] border border-[#7047EB]/30 transition-all"
+              title={isCollapsed ? 'Expand scratchpad' : 'Collapse scratchpad'}
               aria-label={isCollapsed ? 'Expand scratchpad' : 'Collapse scratchpad'}
             >
-              <span>{isCollapsed ? 'Expand' : 'Collapse'}</span>
-              {isCollapsed ? (
-                <ChevronDown className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronUp className="h-3.5 w-3.5" />
-              )}
+              {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
             </button>
           )}
         </div>
       </div>
 
-      {/* Collapsible Content */}
       {!isCollapsed && (
-        <div className="pt-3 animate-fade-in">
-          {/* Legend and Reset */}
-          <div className="flex items-center justify-between text-[11px] text-[#746B85] mb-2.5 px-0.5">
-            <div className="flex flex-wrap items-center gap-1.5 font-medium">
-              <span>Cycle:</span>
-              <span className="text-[#30264A] font-bold font-mono">?</span>
-              <span>→</span>
-              <span className="text-[#746B85] line-through font-bold font-mono">❌ Out</span>
-              <span>→</span>
-              <span className="text-[#20ABA5] font-bold font-mono">🐄 Cow</span>
-              <span>→</span>
-              <span className="text-[#FF6B6B] font-bold font-mono">🐂 Bull</span>
-            </div>
-
-            <button
-              onClick={() => {
-                if (window.confirm('Reset all scratchpad suspect marks?')) {
-                  onResetPad();
-                }
-              }}
-              className="flex items-center gap-1 text-[11px] font-semibold text-[#746B85] hover:text-[#FF6B6B] transition-colors p-1 rounded-lg hover:bg-[#FFEBEB]"
-              title="Reset scratchpad"
-              aria-label="Reset scratchpad"
-            >
-              <Trash2 className="h-3 w-3" />
-              <span>Reset</span>
-            </button>
+        <div className="mt-3 space-y-3">
+          {/* Summary counts */}
+          <div className="flex items-center justify-between text-[11px] text-[#746B85] font-medium px-0.5">
+            <span>
+              <strong className="text-[#20ABA5]">{inWordCount}</strong> marked in word
+            </span>
+            <span>
+              <strong className="text-[#746B85]">{eliminatedCount}</strong> crossed out
+            </span>
           </div>
 
-          {/* 26 Letter Grid (Responsive: 7 cols on mobile, 9 on tablet, 13 on desktop) */}
-          <div className="grid grid-cols-7 sm:grid-cols-9 md:grid-cols-13 gap-1.5 mb-3 touch-manipulation">
-            {ALPHABET.map((char) => {
-              const state = letterStates[char] || 'unknown';
+          {/* 26-Letter Matrix */}
+          <div className="grid grid-cols-7 sm:grid-cols-9 lg:grid-cols-7 gap-1.5">
+            {ALPHABET.map((letter) => {
+              const state = letterStates[letter] || 'unknown';
               return (
                 <button
-                  key={char}
+                  key={letter}
                   type="button"
-                  onClick={() => onToggleLetterState(char)}
-                  className={`flex flex-col items-center justify-center h-10 sm:h-11 min-w-[34px] rounded-xl border text-sm font-mono font-bold transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7047EB] focus:outline-none ${getLetterStyle(
+                  onClick={() => onToggleLetterState(letter)}
+                  aria-label={`Letter ${letter}, status ${state}`}
+                  className={`touch-manipulation flex h-9 sm:h-10 items-center justify-center rounded-xl font-mono text-xs sm:text-sm font-bold transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7047EB] focus:outline-none ${getLetterStyle(
                     state
                   )}`}
-                  title={`${char}: ${state}`}
-                  aria-label={`Letter ${char}, currently ${state}`}
                 >
-                  <span className="leading-none">{char}</span>
-                  <span className="text-[9px] -mt-0.5 font-normal">
-                    {state === 'bull' ? '🐂' : state === 'cow' ? '🐄' : state === 'eliminated' ? '✕' : '·'}
-                  </span>
+                  {letter}
                 </button>
               );
             })}
           </div>
 
-          {/* Quick Notes Scratch area in Warm Cream with Lavender Border */}
+          {/* Legend */}
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold text-[#746B85]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFF8EC] border border-[#E7DFFF]">
+              <span className="line-through">A</span> Out
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#E8F9F8] text-[#20ABA5] border border-[#28C7C0]/40">
+              ● Cow
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFEBEB] text-[#FF6B6B] border border-[#FF6B6B]/40">
+              ● Bull
+            </span>
+          </div>
+
+          {/* Quick Notes */}
           <div>
-            <label htmlFor="deduction-scratchpad-notes" className="block text-xs font-bold text-[#30264A] mb-1">
-              Anagram & Detective Notes:
+            <label htmlFor="quick-notes" className="block text-[11px] font-bold text-[#30264A] mb-1">
+              Quick Notes
             </label>
-            <input
-              id="deduction-scratchpad-notes"
-              type="text"
+            <textarea
+              id="quick-notes"
+              rows={2}
               value={quickNotes}
               onChange={(e) => onQuickNotesChange(e.target.value)}
-              placeholder="e.g. Has A & T, no R/S/L. Possibles: MINT, TANK..."
-              className="w-full px-3 py-2 rounded-xl bg-[#FFF8EC] border-2 border-[#E7DFFF] text-xs text-[#30264A] placeholder-[#746B85] focus:outline-none focus:border-[#7047EB] focus:ring-1 focus:ring-[#7047EB] transition-colors font-mono font-medium"
+              placeholder="Write down letter ideas or clues (e.g. C is 1st spot)..."
+              className="w-full rounded-xl border-2 border-[#E7DFFF] bg-[#FFF8EC]/60 px-3 py-2 text-xs text-[#30264A] placeholder:text-[#746B85]/60 focus:border-[#7047EB] focus:bg-white focus:outline-none resize-none transition-colors"
             />
           </div>
         </div>

@@ -10,10 +10,10 @@ interface VirtualKeyboardProps {
   disabled?: boolean;
 }
 
-const KEYBOARD_ROWS = [
+const ROWS = [
   ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACKSPACE'],
+  ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK'],
 ];
 
 export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
@@ -23,68 +23,63 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
   keyStatusMap,
   disabled = false,
 }) => {
-  const getKeyStyle = (key: string) => {
-    const status = keyStatusMap[key];
-
+  const getKeyClass = (key: string) => {
     if (key === 'ENTER') {
-      return 'bg-[#7047EB] hover:bg-[#5D35D9] active:bg-[#4C28C7] text-white font-extrabold text-xs sm:text-sm px-2 sm:px-3 flex-[1.4] shadow-sm shadow-[#7047EB]/20';
+      return 'bg-[#7047EB] hover:bg-[#5D35D9] active:bg-[#4C28C7] text-white border-[#7047EB] px-2.5 sm:px-4 shadow-sm shadow-[#7047EB]/25 font-extrabold';
     }
-    if (key === 'BACKSPACE') {
-      return 'bg-[#F2EEFF] hover:bg-[#E7DFFF] active:bg-[#D4C7FF] text-[#7047EB] border-2 border-[#E7DFFF] px-2 sm:px-3 flex-[1.2] shadow-xs font-bold';
+    if (key === 'BACK') {
+      return 'bg-[#FFEBEB] hover:bg-[#FFDADA] active:bg-[#FFC7C7] text-[#FF6B6B] border-[#FF6B6B]/40 px-2.5 sm:px-3.5';
     }
 
+    const status = keyStatusMap[key];
     switch (status) {
       case 'bull':
-        return 'bg-[#FF6B6B] text-white font-extrabold border-2 border-[#E04848] shadow-xs';
+        return 'bg-[#FFEBEB] border-[#FF6B6B] text-[#FF6B6B] font-extrabold hover:bg-[#FFDADA]';
       case 'cow':
-        return 'bg-[#28C7C0] text-white font-extrabold border-2 border-[#20ABA5] shadow-xs';
+        return 'bg-[#E8F9F8] border-[#28C7C0] text-[#20ABA5] font-extrabold hover:bg-[#D4F3F1]';
       case 'eliminated':
-        return 'bg-[#FFF8EC] text-[#746B85]/50 border border-[#E7DFFF] line-through opacity-60';
+        return 'bg-[#F3EEF8] border-[#E7DFFF] text-[#746B85]/50 opacity-55 line-through';
       default:
-        return 'bg-white hover:bg-[#F2EEFF] active:bg-[#E7DFFF] text-[#30264A] font-bold border-2 border-[#E7DFFF] shadow-xs';
+        return 'bg-white border-[#E7DFFF] text-[#30264A] hover:bg-[#F2EEFF] hover:border-[#7047EB]/40 active:bg-[#E7DFFF] shadow-xs';
     }
   };
 
   return (
-    <div className="w-full max-w-lg mx-auto px-1 py-1 select-none touch-manipulation">
-      <div className="flex flex-col gap-1.5">
-        {KEYBOARD_ROWS.map((row, rowIndex) => (
-          <div key={rowIndex} className="flex justify-center gap-1 sm:gap-1.5 w-full">
-            {row.map((key) => {
-              const isEnter = key === 'ENTER';
-              const isBackspace = key === 'BACKSPACE';
-
-              return (
-                <button
-                  key={key}
-                  disabled={disabled}
-                  type="button"
-                  onClick={() => {
-                    if (isEnter) onEnter();
-                    else if (isBackspace) onBackspace();
-                    else onKeyPress(key);
-                  }}
-                  className={`flex h-11 sm:h-12 min-h-[44px] items-center justify-center rounded-xl border text-sm sm:text-base font-mono transition-all duration-100 active:scale-95 disabled:opacity-40 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#7047EB] focus:outline-none ${
-                    !isEnter && !isBackspace ? 'flex-1 min-w-[28px] sm:min-w-[34px]' : ''
-                  } ${getKeyStyle(key)}`}
-                  aria-label={isEnter ? 'Enter Guess' : isBackspace ? 'Backspace' : `Letter ${key}`}
-                >
-                  {isEnter ? (
-                    <span className="flex items-center gap-1 leading-none font-extrabold">
-                      <CornerDownLeft className="h-3.5 w-3.5 hidden xs:inline" />
-                      <span>ENTER</span>
-                    </span>
-                  ) : isBackspace ? (
-                    <Delete className="h-4 w-4" />
-                  ) : (
-                    key
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+    <div className="w-full max-w-md mx-auto select-none space-y-1.5 sm:space-y-2">
+      {ROWS.map((row, rowIdx) => (
+        <div key={rowIdx} className="flex items-center justify-center gap-1 sm:gap-1.5">
+          {row.map((key) => {
+            const isAction = key === 'ENTER' || key === 'BACK';
+            return (
+              <button
+                key={key}
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  if (key === 'ENTER') onEnter();
+                  else if (key === 'BACK') onBackspace();
+                  else onKeyPress(key);
+                }}
+                aria-label={key === 'BACK' ? 'Backspace' : key === 'ENTER' ? 'Submit guess' : key}
+                className={`touch-manipulation flex h-11 sm:h-12 items-center justify-center rounded-xl border-2 font-mono text-xs sm:text-sm font-bold transition-all active:scale-95 disabled:opacity-45 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#7047EB] focus:outline-none ${
+                  isAction ? 'flex-[1.55] min-w-[46px]' : 'flex-1 min-w-[26px] max-w-[42px]'
+                } ${getKeyClass(key)}`}
+              >
+                {key === 'BACK' ? (
+                  <Delete className="h-4 w-4 sm:h-5 sm:w-5" />
+                ) : key === 'ENTER' ? (
+                  <span className="flex items-center gap-1">
+                    <span className="text-[11px] sm:text-xs">GO</span>
+                    <CornerDownLeft className="h-3.5 w-3.5" />
+                  </span>
+                ) : (
+                  key
+                )}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 };

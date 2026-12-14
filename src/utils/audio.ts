@@ -18,9 +18,12 @@ class SoundController {
     }
   }
 
-  private initContext() {
-    if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  private getContext(): AudioContext | null {
+    if (this.muted || typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
       }
@@ -28,6 +31,7 @@ class SoundController {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+    return this.ctx;
   }
 
   public isMuted(): boolean {
@@ -42,161 +46,70 @@ class SoundController {
     return this.muted;
   }
 
-  public playKey(): void {
-    if (this.muted) return;
-    this.initContext();
-    if (!this.ctx) return;
+  private playTone(
+    frequency: number,
+    duration: number,
+    type: OscillatorType = 'sine',
+    volume: number = 0.08,
+    delay: number = 0
+  ) {
+    const ctx = this.getContext();
+    if (!ctx) return;
 
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    const now = this.ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, ctx.currentTime + delay);
 
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(440, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
-
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.04);
-  }
-
-  public playBackspace(): void {
-    if (this.muted) return;
-    this.initContext();
-    if (!this.ctx) return;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    const now = this.ctx.currentTime;
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(260, now);
-    osc.frequency.exponentialRampToValueAtTime(180, now + 0.05);
-
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
 
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.05);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + duration + 0.02);
   }
 
-  public playError(): void {
-    if (this.muted) return;
-    this.initContext();
-    if (!this.ctx) return;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    const now = this.ctx.currentTime;
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(140, now);
-    osc.frequency.setValueAtTime(110, now + 0.08);
-
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.2);
+  public playKey() {
+    this.playTone(520, 0.055, 'triangle', 0.05);
   }
 
-  public playGuessSubmit(bulls: number, cows: number): void {
-    if (this.muted) return;
-    this.initContext();
-    if (!this.ctx) return;
+  public playBackspace() {
+    this.playTone(300, 0.06, 'triangle', 0.05);
+  }
 
-    const now = this.ctx.currentTime;
+  public playError() {
+    this.playTone(190, 0.12, 'sawtooth', 0.05, 0);
+    this.playTone(150, 0.15, 'sawtooth', 0.05, 0.09);
+  }
 
-    // Pleasant ascending chord with tones influenced by bulls and cows
-    const baseFreq = 300 + bulls * 75 + cows * 25;
-    const notes = [baseFreq, baseFreq * 1.25, baseFreq * 1.5];
+  public playGuessSubmit(bulls: number, cows: number) {
+    if (bulls === 4) {
+      this.playWin();
+      return;
+    }
+    if (bulls > 0) {
+      this.playTone(587.33, 0.12, 'triangle', 0.08, 0);
+      this.playTone(783.99, 0.16, 'triangle', 0.07, 0.08);
+    } else if (cows > 0) {
+      this.playTone(440, 0.12, 'sine', 0.07, 0);
+      this.playTone(523.25, 0.14, 'sine', 0.06, 0.08);
+    } else {
+      this.playTone(260, 0.12, 'sine', 0.05, 0);
+    }
+  }
 
-    notes.forEach((freq, idx) => {
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const noteTime = now + idx * 0.06;
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, noteTime);
-
-      gain.gain.setValueAtTime(0.1, noteTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.18);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(noteTime);
-      osc.stop(noteTime + 0.18);
+  public playWin() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      this.playTone(freq, 0.22, 'triangle', 0.08, i * 0.09);
     });
   }
 
-  public playWin(): void {
-    if (this.muted) return;
-    this.initContext();
-    if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    // Triumphant arpeggio: C5, E5, G5, C6
-    const freqs = [523.25, 659.25, 783.99, 1046.5];
-
-    freqs.forEach((freq, idx) => {
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const noteTime = now + idx * 0.09;
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, noteTime);
-
-      gain.gain.setValueAtTime(0.18, noteTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.35);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(noteTime);
-      osc.stop(noteTime + 0.35);
-    });
-  }
-
-  public playLoss(): void {
-    if (this.muted) return;
-    this.initContext();
-    if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
-    const freqs = [330, 311.13, 293.66, 277.18];
-
-    freqs.forEach((freq, idx) => {
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const noteTime = now + idx * 0.12;
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, noteTime);
-
-      gain.gain.setValueAtTime(0.12, noteTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.28);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(noteTime);
-      osc.stop(noteTime + 0.28);
-    });
+  public playLoss() {
+    this.playTone(329.63, 0.2, 'sine', 0.06, 0);
+    this.playTone(261.63, 0.28, 'sine', 0.06, 0.16);
   }
 }
 

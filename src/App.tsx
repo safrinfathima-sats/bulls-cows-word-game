@@ -76,8 +76,8 @@ export default function App() {
   const [gameEndOpen, setGameEndOpen] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(() => soundController.isMuted());
 
-  // Backend Integration Config
-  const [backendConfig, setBackendConfig] = useState<BackendConfig>(() => {
+  // Backend Integration Config (preserved internally)
+  const [backendConfig] = useState<BackendConfig>(() => {
     try {
       const saved = localStorage.getItem('bulls_cows_backend_config');
       if (saved) return JSON.parse(saved);
@@ -98,21 +98,12 @@ export default function App() {
     return INITIAL_STATS;
   });
 
-  // Save stats to localStorage on update
   useEffect(() => {
     try {
       localStorage.setItem('bulls_cows_stats', JSON.stringify(stats));
     } catch {}
   }, [stats]);
 
-  // Save backend config to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('bulls_cows_backend_config', JSON.stringify(backendConfig));
-    } catch {}
-  }, [backendConfig]);
-
-  // Clear temporary input error after a delay
   useEffect(() => {
     if (inputError) {
       const timer = setTimeout(() => {
@@ -123,17 +114,15 @@ export default function App() {
     }
   }, [inputError]);
 
-  // Trigger win confetti
   const triggerConfetti = useCallback(() => {
     confetti({
       particleCount: 100,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ['#10b981', '#f59e0b', '#3b82f6', '#ec4899'],
+      colors: ['#7047EB', '#28C7C0', '#FF6B6B', '#FFD166', '#36B56A'],
     });
   }, []);
 
-  // Update stats on win or loss
   const recordGameResult = useCallback((won: boolean, attempts: number) => {
     setStats((prev) => {
       const gamesPlayed = prev.gamesPlayed + 1;
@@ -157,7 +146,6 @@ export default function App() {
     });
   }, []);
 
-  // Reset/Start New Game
   const handleNewGame = useCallback(() => {
     const newWord = getRandomSecretWord();
     setSecretWord(newWord);
@@ -170,46 +158,47 @@ export default function App() {
     setLetterStates({});
     setQuickNotes('');
     setGameEndOpen(false);
+    setShowMascotSpeech(true);
     setBullMood('wave');
     setCowMood('wave');
-    setMascotSpeech('New game! Guess our secret 4-letter word. Barnaby tracks exact Bulls & Clara tracks misplaced Cows!');
+    setMascotSpeech(
+      'New game! Guess our secret 4-letter word. Barnaby tracks exact Bulls & Clara tracks misplaced Cows!'
+    );
     setTimeout(() => {
       setBullMood('idle');
       setCowMood('idle');
     }, 2200);
   }, []);
 
-  // Handle typing a character
-  const handleCharInput = useCallback((char: string) => {
-    if (gameStatus !== 'playing') return;
-    const upperChar = char.toUpperCase();
+  const handleCharInput = useCallback(
+    (char: string) => {
+      if (gameStatus !== 'playing') return;
+      const upperChar = char.toUpperCase();
+      if (!/^[A-Z]$/.test(upperChar)) return;
 
-    if (!/^[A-Z]$/.test(upperChar)) return;
+      if (currentInput.length >= 4) {
+        soundController.playKey();
+        return;
+      }
 
-    // Check if word is already 4 letters
-    if (currentInput.length >= 4) {
+      if (currentInput.includes(upperChar)) {
+        setDuplicateChar(upperChar);
+        setInputError(`'${upperChar}' already entered! All 4 letters must be unique.`);
+        setBullMood('puzzled');
+        setMascotSpeech(`Heads up! Every letter must be different. '${upperChar}' is already in your word!`);
+        setTimeout(() => setBullMood('idle'), 1600);
+        soundController.playError();
+        return;
+      }
+
+      setInputError(null);
+      setDuplicateChar(null);
       soundController.playKey();
-      return;
-    }
+      setCurrentInput((prev) => prev + upperChar);
+    },
+    [currentInput, gameStatus]
+  );
 
-    // Check for duplicate letter in current input
-    if (currentInput.includes(upperChar)) {
-      setDuplicateChar(upperChar);
-      setInputError(`'${upperChar}' already entered! All 4 letters must be unique.`);
-      setBullMood('puzzled');
-      setMascotSpeech(`Heads up! All 4 letters must be unique. '${upperChar}' is already in your word!`);
-      setTimeout(() => setBullMood('idle'), 1600);
-      soundController.playError();
-      return;
-    }
-
-    setInputError(null);
-    setDuplicateChar(null);
-    soundController.playKey();
-    setCurrentInput((prev) => prev + upperChar);
-  }, [currentInput, gameStatus]);
-
-  // Handle Backspace
   const handleBackspace = useCallback(() => {
     if (gameStatus !== 'playing') return;
     if (currentInput.length > 0) {
@@ -220,7 +209,6 @@ export default function App() {
     }
   }, [currentInput, gameStatus]);
 
-  // Handle Submit Guess
   const handleSubmit = useCallback(async () => {
     if (gameStatus !== 'playing') return;
 
@@ -230,22 +218,19 @@ export default function App() {
       return;
     }
 
-    // Validate isogram rule
     const isogramCheck = isFourLetterIsogram(currentInput);
     if (!isogramCheck.valid) {
-      setInputError(isogramCheck.reason || 'Invalid 4-letter isogram.');
+      setInputError(isogramCheck.reason || 'Invalid 4-letter word.');
       soundController.playError();
       return;
     }
 
-    // Check if word already guessed
     if (guesses.some((g) => g.word === currentInput)) {
       setInputError(`You already guessed '${currentInput}'! Try a different word.`);
       soundController.playError();
       return;
     }
 
-    // Validate against dictionary (can be relaxed if backend handles it)
     if (!backendConfig.enabled) {
       const dictCheck = validateGuess(currentInput, true);
       if (!dictCheck.valid) {
@@ -259,7 +244,6 @@ export default function App() {
     let cows = 0;
     let details: { letter: string; status: 'bull' | 'cow' | 'miss' }[] = [];
 
-    // If external backend is enabled, send guess to user backend
     if (backendConfig.enabled && backendConfig.endpointUrl) {
       try {
         const response = await fetch(backendConfig.endpointUrl, {
@@ -277,21 +261,21 @@ export default function App() {
           bulls = data.bulls;
           cows = data.cows;
         } else {
-          // fallback calculation if backend didn't return standard keys
           const calc = calculateBullsAndCows(currentInput, secretWord);
           bulls = calc.bulls;
           cows = calc.cows;
           details = calc.details;
         }
       } catch (err) {
-        setInputError(`Backend error: ${err instanceof Error ? err.message : 'failed'}. Using local engine.`);
+        setInputError(
+          `Backend error: ${err instanceof Error ? err.message : 'failed'}. Using local engine.`
+        );
         const calc = calculateBullsAndCows(currentInput, secretWord);
         bulls = calc.bulls;
         cows = calc.cows;
         details = calc.details;
       }
     } else {
-      // Local calculation
       const calc = calculateBullsAndCows(currentInput, secretWord);
       bulls = calc.bulls;
       cows = calc.cows;
@@ -312,80 +296,70 @@ export default function App() {
     setCurrentInput('');
     soundController.playGuessSubmit(bulls, cows);
 
-    // Update keyboard and scratchpad status mapping
-    setKeyStatusMap((prev) => {
-      const next = { ...prev };
-      // If 0 bulls and 0 cows, all 4 letters are completely eliminated
-      if (bulls === 0 && cows === 0) {
-        currentInput.split('').forEach((ch) => {
+    // Automatically mark letters as eliminated on 0B 0C
+    if (bulls === 0 && cows === 0) {
+      setKeyStatusMap((prev) => {
+        const next = { ...prev };
+        newRecord.word.split('').forEach((ch) => {
           next[ch] = 'eliminated';
         });
-      }
-      return next;
-    });
+        return next;
+      });
+    }
 
-    // Mascot Reactions:
-    // Bull reacts playfully when correct letter is in correct position (Bull)
-    // Cow reacts playfully when correct letter is in wrong position (Cow)
+    setShowMascotSpeech(true);
+
     if (bulls === 4) {
+      setGameStatus('won');
       setBullMood('celebrate');
       setCowMood('celebrate');
-      setMascotSpeech('🎉 4 BULLS! Brilliant deduction! We cracked the secret word!');
-      setGameStatus('won');
-      soundController.playWin();
-      triggerConfetti();
+      setMascotSpeech(`Woohoo! You guessed "${newRecord.word}" in ${newGuesses.length} tries!`);
       recordGameResult(true, newGuesses.length);
-      setTimeout(() => setGameEndOpen(true), 800);
+      triggerConfetti();
+      setTimeout(() => setGameEndOpen(true), 600);
       return;
     }
 
-    // Playful reaction to Bulls and Cows
-    const nextBull: MascotMood = bulls > 0 ? 'react' : 'idle';
-    const nextCow: MascotMood = cows > 0 ? 'react' : 'idle';
-    setBullMood(nextBull);
-    setCowMood(nextCow);
-
-    if (bulls > 0 && cows > 0) {
-      setMascotSpeech(`Great progress! 🎯 ${bulls} Bull${bulls > 1 ? 's' : ''} in the right spot & 💡 ${cows} Cow${cows > 1 ? 's' : ''} misplaced!`);
-    } else if (bulls > 0) {
-      setMascotSpeech(`Barnaby cheered! 🎯 ${bulls} Bull${bulls > 1 ? 's' : ''} locked into the exact position!`);
-    } else if (cows > 0) {
-      setMascotSpeech(`Clara jingled her bell! 💡 ${cows} Cow${cows > 1 ? 's' : ''} in the word, but in different slots!`);
-    } else {
-      setMascotSpeech(`0 Bulls & 0 Cows! You just eliminated all 4 letters from your suspect list! 🔍`);
-    }
-
-    // Auto-settle mascots back to calm idle after 1.8 seconds so animations are brief
-    setTimeout(() => {
-      setBullMood((prev) => (prev === 'celebrate' ? 'celebrate' : 'idle'));
-      setCowMood((prev) => (prev === 'celebrate' ? 'celebrate' : 'idle'));
-    }, 1800);
-
-    // Check Loss condition (reached max 8 attempts)
     if (newGuesses.length >= MAX_GUESSES) {
+      setGameStatus('lost');
       setBullMood('puzzled');
       setCowMood('puzzled');
-      setMascotSpeech(`Aww, out of guesses! The secret word was "${secretWord}". Ready for a rematch?`);
-      setGameStatus('lost');
+      setMascotSpeech(`Out of tries! The secret word was "${secretWord}". Try another round!`);
       soundController.playLoss();
       recordGameResult(false, newGuesses.length);
-      setTimeout(() => setGameEndOpen(true), 800);
+      setTimeout(() => setGameEndOpen(true), 650);
+      return;
     }
-  }, [
-    currentInput,
-    gameStatus,
-    guesses,
-    backendConfig,
-    secretWord,
-    triggerConfetti,
-    recordGameResult,
-  ]);
 
-  // Physical Keyboard Listener
+    if (bulls > 0 && cows > 0) {
+      setBullMood('react');
+      setCowMood('react');
+      setMascotSpeech(`Nice! ${bulls} Bull${bulls > 1 ? 's' : ''} in the right spot and ${cows} Cow${cows > 1 ? 's' : ''} to move around!`);
+    } else if (bulls > 0) {
+      setBullMood('react');
+      setCowMood('idle');
+      setMascotSpeech(`Barnaby cheers! ${bulls} Bull${bulls > 1 ? 's' : ''} locked in the exact right spot!`);
+    } else if (cows > 0) {
+      setBullMood('idle');
+      setCowMood('react');
+      setMascotSpeech(`Clara spotted ${cows} Cow${cows > 1 ? 's' : ''}! Those letters belong in another spot.`);
+    } else {
+      setBullMood('puzzled');
+      setCowMood('puzzled');
+      setMascotSpeech(`0 Bulls, 0 Cows — good news! None of the letters in "${newRecord.word}" are in the word.`);
+    }
+
+    setTimeout(() => {
+      setBullMood('idle');
+      setCowMood('idle');
+    }, 1800);
+  }, [backendConfig, currentInput, gameStatus, guesses, recordGameResult, secretWord, triggerConfetti]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        return; // Don't intercept when user is typing in notes/inputs
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) {
+        return;
       }
 
       if (e.key === 'Enter') {
@@ -408,24 +382,23 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleSubmit, handleBackspace, handleCharInput]);
 
-  // Deduction pad handlers
   const handleToggleLetterState = (letter: string) => {
     setLetterStates((prev) => {
       const current = prev[letter] || 'unknown';
-      let next: LetterTrackerState = 'unknown';
-      if (current === 'unknown') next = 'eliminated';
-      else if (current === 'eliminated') next = 'cow';
-      else if (current === 'cow') next = 'bull';
-      else next = 'unknown';
-
+      const order: LetterTrackerState[] = ['unknown', 'eliminated', 'cow', 'bull'];
+      const next = order[(order.indexOf(current) + 1) % order.length];
       return { ...prev, [letter]: next };
     });
+  };
+
+  const handleResetPad = () => {
+    setLetterStates({});
+    setQuickNotes('');
   };
 
   const handleAutoDeduce = () => {
     setLetterStates((prev) => {
       const next = { ...prev };
-      // Scan all guesses with 0 bulls and 0 cows
       guesses.forEach((g) => {
         if (g.bulls === 0 && g.cows === 0) {
           g.word.split('').forEach((ch) => {
@@ -435,11 +408,6 @@ export default function App() {
       });
       return next;
     });
-  };
-
-  const handleResetPad = () => {
-    setLetterStates({});
-    setQuickNotes('');
   };
 
   const handleToggleMute = () => {
@@ -465,7 +433,6 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Main Game Play Column */}
           <div className={`${isDeductionPadOpen ? 'lg:col-span-7' : 'lg:col-span-12 max-w-xl mx-auto'} w-full space-y-3`}>
-            {/* Mascot Welcome & Live Reaction Banner */}
             <MascotDuoBanner
               bullMood={bullMood}
               cowMood={cowMood}
@@ -483,7 +450,6 @@ export default function App() {
               compact={guesses.length > 0}
             />
 
-            {/* Active Game Board */}
             <GameBoard
               guesses={guesses}
               currentInput={currentInput}
@@ -494,7 +460,6 @@ export default function App() {
               onOpenRules={() => setRulesOpen(true)}
             />
 
-            {/* Virtual Keyboard */}
             <div className="pt-1">
               <VirtualKeyboard
                 onKeyPress={handleCharInput}
@@ -505,7 +470,6 @@ export default function App() {
               />
             </div>
 
-            {/* Mobile quick-open bar for Scratchpad when collapsed */}
             {!isDeductionPadOpen && (
               <div className="flex justify-center pt-1 lg:hidden">
                 <button
@@ -537,7 +501,6 @@ export default function App() {
                 onToggleCollapse={() => setIsDeductionPadOpen(false)}
               />
 
-              {/* Guesses Log summary widget in Pure White Card */}
               <div className="p-3.5 sm:p-4 rounded-2xl border-2 border-[#E7DFFF] bg-white shadow-md shadow-[#7047EB]/5">
                 <div className="flex items-center justify-between mb-2.5">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-[#30264A]">

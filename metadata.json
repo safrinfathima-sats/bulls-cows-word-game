@@ -1,6 +1,6 @@
 {
   "name": "Bulls & Cows Word Game",
-  "description": "Interactive 4-letter deduction word game. Guess the secret isogram in 8 attempts with Bulls & Cows feedback.",
+  "description": "Guess the secret 4-letter word in 8 tries with Bulls & Cows clues.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
